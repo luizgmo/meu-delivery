@@ -18,6 +18,10 @@
       </dd>
     </div>
     <div>
+      <dt>Status</dt>
+      <dd>{{ p.status ? rotulos[p.status] : 'Sem status' }}</dd>
+    </div>
+    <div>
       <dt>Data</dt>
       <dd>{{ p.dataCriacao | date: "dd/MM/yyyy 'às' HH:mm" }}</dd>
     </div>
@@ -26,6 +30,26 @@
       <dd>{{ p.quantidadeItens }} unidade(s) em {{ p.itens.length }} linha(s)</dd>
     </div>
   </dl>
+
+  @if (p.entrega; as entrega) {
+    <section aria-labelledby="titulo-entrega">
+      <h3 id="titulo-entrega">Dados de entrega</h3>
+      <p>{{ entrega.nome }} · {{ entrega.telefone }}</p>
+      <p>{{ entrega.logradouro }}, {{ entrega.numero }}
+        @if (entrega.complemento) { · {{ entrega.complemento }} }
+        <br>{{ entrega.bairro }} · {{ entrega.cidade }}/{{ entrega.uf }} · CEP {{ entrega.cep }}
+      </p>
+    </section>
+  }
+  @if (!p.status) {
+    <p class="lead">Este pedido foi cadastrado antes do controle de status.</p>
+  }
+  @if (proximoStatus(); as proximo) {
+    <p><button class="btn" type="button" [disabled]="salvando()" (click)="avancar(proximo)">
+      {{ salvando() ? 'Atualizando…' : 'Marcar como ' + rotulos[proximo] }}
+    </button></p>
+  }
+  @if (erroStatus()) { <p class="error" role="alert">{{ erroStatus() }}</p> }
 
   <div class="table-scroll" role="region" aria-label="Itens do pedido" tabindex="0"><table class="order-items">
     <thead>
@@ -59,6 +83,9 @@
   </div>
 
   <div class="actions-row">
+    @if (p.codigoAcompanhamento; as codigo) {
+      <a class="btn" [routerLink]="['/acompanhar', codigo]">Abrir acompanhamento</a>
+    }
     <a class="back" routerLink="/pedidos">← Voltar para pedidos</a>
   </div>
 }

@@ -4,6 +4,9 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+
+import jakarta.validation.groups.Default;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -37,12 +40,12 @@ public class ClienteRestController {
 
 	@PostMapping(consumes = "application/json")
 	@ResponseStatus(HttpStatus.CREATED)
-	public Cliente save(@RequestBody Cliente cliente) {
+	public Cliente save(@Validated({Default.class, Cliente.CadastroInterno.class}) @RequestBody Cliente cliente) {
 		return repo.save(cliente);
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<Cliente> update(@PathVariable("id") Integer id, @RequestBody Cliente cliente) {
+	public ResponseEntity<Cliente> update(@PathVariable("id") Integer id, @Validated({Default.class, Cliente.CadastroInterno.class}) @RequestBody Cliente cliente) {
 		Optional<Cliente> opt = repo.findById(id);
 		if (opt.isEmpty()) {
 			return new ResponseEntity<>((Cliente) null, HttpStatus.NOT_FOUND);

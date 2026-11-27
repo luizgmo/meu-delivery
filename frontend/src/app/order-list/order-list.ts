@@ -2,7 +2,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { PedidoResumo } from '../pedido';
+import { etapasPedido, PedidoResumo } from '../pedido';
 import { PedidoService } from '../pedido-service';
 
 @Component({
@@ -13,6 +13,7 @@ import { PedidoService } from '../pedido-service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrderList {
+  protected readonly rotulos = etapasPedido;
   private readonly pedidoService = inject(PedidoService);
 
   protected readonly pedidos = signal<PedidoResumo[]>([]);

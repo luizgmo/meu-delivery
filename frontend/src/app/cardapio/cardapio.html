@@ -1,0 +1,29 @@
+<div class="page-head">
+  <h2>Cardápio<span class="accent">.</span></h2>
+  <a class="btn" routerLink="/carrinho">Ver carrinho ({{ carrinho.quantidade() }})</a>
+</div>
+@if (erro()) {
+  <p class="state error" role="alert">Não foi possível carregar o cardápio. Atualize a página para tentar novamente.</p>
+} @else if (pratos(); as opcoes) {
+  @if (opcoes.length) {
+    <div class="dish-grid">
+      @for (prato of opcoes; track prato.id) {
+        <article class="dish-card">
+          <app-dish-photo [url]="prato.imagemUrl" [descricao]="prato.descricao" />
+          <div class="dish-body">
+            <h3>{{ prato.descricao }}</h3>
+            <div class="dish-bottom">
+              <strong>{{ prato.preco | currency: 'BRL' }}</strong>
+              <button class="btn" type="button" (click)="carrinho.adicionar(prato)"
+                [attr.aria-label]="'Adicionar ' + prato.descricao">Adicionar</button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <p class="state">Nenhum prato disponível no momento.</p>
+  }
+} @else {
+  <p class="state" role="status">Carregando o cardápio…</p>
+}

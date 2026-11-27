@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Size;
 
 @Entity
 public class Cliente {
+	public interface CadastroInterno {}
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer id;
@@ -17,7 +18,7 @@ public class Cliente {
 	@Size(min = 5)
 	private String nome;
 	
-	@NotBlank
+	@NotBlank(groups = CadastroInterno.class)
 	@Email
 	private String email;
 	

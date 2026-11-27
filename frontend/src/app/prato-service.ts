@@ -8,8 +8,12 @@ import { Prato } from './prato';
   providedIn: 'root',
 })
 export class PratoService {
-  private readonly url = 'http://localhost:8080/api/prato';
+  private readonly url = '/api/prato';
   private readonly http = inject(HttpClient);
+
+  getCardapio(): Observable<Prato[]> {
+    return this.http.get<Prato[]>(`${this.url}/cardapio`);
+  }
 
   getAllDishes(): Observable<Prato[]> {
     return this.http.get<Prato[]>(this.url);

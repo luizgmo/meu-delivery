@@ -16,10 +16,10 @@ delete from prato;
 
 
 -- pratos
-insert into prato (id, descricao, preco) values (1, 'Marmita de frango', 22.50);
-insert into prato (id, descricao, preco) values (2, 'Marmita de carne', 25.00);
-insert into prato (id, descricao, preco) values (3, 'Marmita vegetariana', 20.00);
-insert into prato (id, descricao, preco) values (4, 'Marmita de peixe', 28.00);
+insert into prato (id, descricao, preco, imagem_url) values (1, 'Marmita de frango', 22.50, '/fotos/frango.jpg');
+insert into prato (id, descricao, preco, imagem_url) values (2, 'Marmita de carne', 25.00, '/fotos/carne.jpg');
+insert into prato (id, descricao, preco, imagem_url) values (3, 'Marmita vegetariana', 20.00, '/fotos/vegetariana.jpg');
+insert into prato (id, descricao, preco, imagem_url) values (4, 'Marmita de peixe', 28.00, '/fotos/peixe.jpg');
 
 -- clientes
 insert into cliente (id, nome, email) values (1, 'Juvenal Junqueira', 'juvenal@freemail.com');

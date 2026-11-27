@@ -8,7 +8,7 @@ import { Cliente } from './cliente';
   providedIn: 'root',
 })
 export class ClienteService {
-  private readonly url = 'http://localhost:8080/api/cliente';
+  private readonly url = '/api/cliente';
   private readonly http = inject(HttpClient);
 
   getAllClientes(): Observable<Cliente[]> {

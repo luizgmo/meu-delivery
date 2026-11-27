@@ -12,9 +12,7 @@
     @for (prato of pratos(); track prato.id) {
       <article class="dish-card">
         <a class="dish-art" [routerLink]="['/pratos', prato.id]" [attr.aria-label]="'Ver ' + prato.descricao">
-          <span class="dish-code">PRATO #{{ prato.id }}</span>
-          <img src="marmita.svg" width="320" height="320" alt="" loading="lazy">
-          <span class="art-disclaimer">Ilustração do cardápio</span>
+          <app-dish-photo [url]="prato.imagemUrl" [descricao]="prato.descricao" />
         </a>
         <div class="dish-body"><span class="eyebrow">MARMITA</span><h3><a [routerLink]="['/pratos', prato.id]">{{ prato.descricao }}</a></h3><div class="dish-bottom"><strong>{{ prato.preco | currency: 'BRL' }}</strong><a class="dish-view" [routerLink]="['/pratos', prato.id]" [attr.aria-label]="'Detalhes de ' + prato.descricao">Ver prato <span aria-hidden="true">↗</span></a></div></div>
         <div class="dish-admin"><a [routerLink]="['/pratos', prato.id, 'editar']">Editar prato</a><button type="button" (click)="remove(prato)" [attr.aria-label]="'Excluir ' + prato.descricao">Excluir</button></div>

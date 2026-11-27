@@ -12,6 +12,8 @@ public class PedidoItem {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer id;
 
+	private Double precoRegistrado;
+
 	private int quantidade;
 
 	@ManyToOne
@@ -26,6 +28,10 @@ public class PedidoItem {
 
 	public void setId(Integer id) {
 		this.id = id;
+	}
+
+	public double getPrecoUnitario() {
+		return precoRegistrado == null ? prato.getPreco() : precoRegistrado;
 	}
 
 	public int getQuantidade() {
@@ -52,4 +58,12 @@ public class PedidoItem {
 		this.pedido = pedido;
 	}
 
+
+	public Double getPrecoRegistrado() {
+		return precoRegistrado;
+	}
+
+	public void setPrecoRegistrado(Double precoRegistrado) {
+		this.precoRegistrado = precoRegistrado;
+	}
 }

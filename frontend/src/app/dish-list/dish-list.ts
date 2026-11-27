@@ -5,9 +5,11 @@ import { RouterLink } from '@angular/router';
 import { Prato } from '../prato';
 import { PratoService } from '../prato-service';
 
+import { DishPhoto } from '../dish-photo/dish-photo';
+
 @Component({
   selector: 'app-dish-list',
-  imports: [RouterLink, CurrencyPipe],
+  imports: [DishPhoto, RouterLink, CurrencyPipe],
   templateUrl: './dish-list.html',
   styleUrl: './dish-list.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

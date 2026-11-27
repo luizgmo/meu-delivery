@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import edu.ifsp.delivery.modelo.Prato;
 import edu.ifsp.delivery.persistencia.PratoRepositorio;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping(path = "/api/prato", produces = "application/json")
@@ -30,6 +31,11 @@ public class PratoRestController {
 		return repo.findAll();
 	}
 	
+	@GetMapping("/cardapio")
+	public List<Prato> cardapio() {
+		return listar();
+	}
+
 	@DeleteMapping("/{id}")
 	public void delete(@PathVariable("id") Integer id) {
 		repo.deleteById(id);
@@ -37,12 +43,12 @@ public class PratoRestController {
 	
 	@PostMapping(consumes = "application/json")
 	@ResponseStatus(HttpStatus.CREATED)
-	public Prato save(@RequestBody Prato prato) {
+	public Prato save(@Valid @RequestBody Prato prato) {
 		return repo.save(prato);
 	}
 	
 	@PutMapping("/{id}")
-	public ResponseEntity<Prato> update(@PathVariable("id") Integer id, @RequestBody Prato prato) {
+	public ResponseEntity<Prato> update(@PathVariable("id") Integer id, @Valid @RequestBody Prato prato) {
 		Optional<Prato> opt = repo.findById(id);
 		if (opt.isEmpty()) {
 			return new ResponseEntity<>((Prato) null, HttpStatus.NOT_FOUND);
@@ -51,6 +57,7 @@ public class PratoRestController {
 		Prato existente = opt.get();
 		existente.setDescricao(prato.getDescricao());
 		existente.setPreco(prato.getPreco());
+		existente.setImagemUrl(prato.getImagemUrl());
 
 		return new ResponseEntity<>(repo.save(existente), HttpStatus.OK);
 	}

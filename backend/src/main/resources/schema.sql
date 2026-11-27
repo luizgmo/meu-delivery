@@ -45,3 +45,18 @@ alter table pedido_item add constraint fk_pedido foreign key (pedido_id) referen
 alter table pedido_item add constraint fk_prato foreign key (prato_id) references prato(id);
 alter table pedido_item add constraint ck_quantidade check (quantidade > 0);
 
+ALTER TABLE prato ADD COLUMN imagem_url VARCHAR(1024);
+ALTER TABLE pedido
+    ADD COLUMN status VARCHAR(30),
+    ADD COLUMN codigo_acompanhamento VARCHAR(36) UNIQUE,
+    ADD COLUMN identificador_envio VARCHAR(36) UNIQUE,
+    ADD COLUMN nome VARCHAR(40),
+    ADD COLUMN telefone VARCHAR(11),
+    ADD COLUMN cep VARCHAR(8),
+    ADD COLUMN logradouro VARCHAR(120),
+    ADD COLUMN numero VARCHAR(20),
+    ADD COLUMN bairro VARCHAR(80),
+    ADD COLUMN cidade VARCHAR(80),
+    ADD COLUMN uf VARCHAR(2),
+    ADD COLUMN complemento VARCHAR(120);
+ALTER TABLE pedido_item ADD COLUMN preco_registrado DOUBLE;

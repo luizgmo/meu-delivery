@@ -1,0 +1,135 @@
+@if (confirmado(); as pedido) {
+  <h2>Pedido #{{ pedido.id }} confirmado</h2>
+  <ul class="cart-lines">
+    @for (item of pedido.itens; track item.id) {
+      <li><span>{{ item.quantidade }} × {{ item.descricao }}</span><strong>{{ item.subtotal | currency: 'BRL' }}</strong></li>
+    }
+  </ul>
+  <p class="cart-total">Total <strong>{{ pedido.total | currency: 'BRL' }}</strong></p>
+  <div class="actions-row">
+    <a class="btn" [routerLink]="['/acompanhar', pedido.codigoAcompanhamento]">Acompanhar pedido</a>
+    <a routerLink="/cardapio">Voltar ao cardápio</a>
+  </div>
+} @else {
+  <div class="page-head">
+    <h2>Seu carrinho<span class="accent">.</span></h2>
+    <a routerLink="/cardapio">Voltar ao cardápio</a>
+  </div>
+
+  @if (!linhas().length) {
+    <p class="state">Seu carrinho está vazio.</p>
+    <a class="btn" routerLink="/cardapio">Escolher marmitas</a>
+  } @else if (erroCardapio()) {
+    <p class="state error" role="alert">Não foi possível conferir os preços. Atualize a página para tentar novamente.</p>
+  } @else if (!pratos()) {
+    <p class="state" role="status">Conferindo os preços…</p>
+  } @else {
+    <div class="checkout">
+      <div>
+        <ul class="cart-lines">
+          @for (item of linhas(); track item.pratoId) {
+            <li>
+              <div>
+                <strong>{{ item.prato?.descricao ?? 'Prato indisponível' }}</strong>
+                @if (item.prato; as prato) {
+                  <p>{{ prato.preco * item.quantidade | currency: 'BRL' }}</p>
+                }
+              </div>
+              <div class="quantity-controls">
+                @if (item.prato) {
+                  <button type="button" [disabled]="enviando() || item.quantidade <= 1"
+                    [attr.aria-label]="'Diminuir quantidade de ' + item.prato.descricao"
+                    (click)="carrinho.alterar(item.pratoId, item.quantidade - 1)">−</button>
+                  <span>{{ item.quantidade }}</span>
+                  <button type="button" [disabled]="enviando()"
+                    [attr.aria-label]="'Aumentar quantidade de ' + item.prato.descricao"
+                    (click)="carrinho.alterar(item.pratoId, item.quantidade + 1)">+</button>
+                }
+                <button type="button" [disabled]="enviando()" (click)="carrinho.alterar(item.pratoId, 0)">Remover</button>
+              </div>
+            </li>
+          }
+        </ul>
+        <p class="cart-total">Total dos itens <strong>{{ total() | currency: 'BRL' }}</strong></p>
+        @if (temIndisponivel()) {
+          <p class="error" role="alert">Remova os pratos indisponíveis para continuar.</p>
+        }
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="confirmar()" novalidate>
+        <fieldset [disabled]="enviando()">
+          <legend>Dados para entrega</legend>
+          <div class="field">
+            <label for="nome">Nome completo</label>
+            <input id="nome" formControlName="nome" autocomplete="name" minlength="5" maxlength="40" required>
+            @if (form.controls.nome.touched && form.controls.nome.invalid) {
+              <p class="error">Informe um nome com pelo menos 5 caracteres, sem números.</p>
+            }
+          </div>
+          <div class="field">
+            <label for="telefone">Telefone com DDD</label>
+            <input id="telefone" formControlName="telefone" type="tel" autocomplete="tel-national"
+              inputmode="numeric" placeholder="(11) 98765-4321" (input)="formatar('telefone', $event)" required>
+            @if (form.controls.telefone.touched && form.controls.telefone.invalid) {
+              <p class="error">Informe um telefone com DDD, com 10 ou 11 dígitos.</p>
+            }
+          </div>
+          <div class="field">
+            <label for="cep">CEP (8 números)</label>
+            <input id="cep" formControlName="cep" autocomplete="postal-code" inputmode="numeric"
+              placeholder="12345-678" (input)="formatar('cep', $event)" required>
+            @if (form.controls.cep.touched && form.controls.cep.invalid) {
+              <p class="error">Informe os 8 dígitos do CEP.</p>
+            }
+          </div>
+          <div class="field">
+            <label for="logradouro">Rua ou avenida</label>
+            <input id="logradouro" formControlName="logradouro" autocomplete="address-line1" maxlength="120" required>
+            @if (form.controls.logradouro.touched && form.controls.logradouro.invalid) {
+              <p class="error">Informe o nome da rua ou avenida.</p>
+            }
+          </div>
+          <div class="field">
+            <label for="numero">Número</label>
+            <input id="numero" formControlName="numero" maxlength="20" required>
+            @if (form.controls.numero.touched && form.controls.numero.invalid) {
+              <p class="error">Informe um número, como 10 ou 10A, ou use S/N.</p>
+            }
+          </div>
+          <div class="field">
+            <label for="complemento">Complemento (opcional)</label>
+            <input id="complemento" formControlName="complemento" autocomplete="address-line2" maxlength="120">
+          </div>
+          <div class="field">
+            <label for="bairro">Bairro</label>
+            <input id="bairro" formControlName="bairro" autocomplete="address-level3" maxlength="80" required>
+            @if (form.controls.bairro.touched && form.controls.bairro.invalid) {
+              <p class="error">Informe o nome do bairro.</p>
+            }
+          </div>
+          <div class="field">
+            <label for="cidade">Cidade</label>
+            <input id="cidade" formControlName="cidade" autocomplete="address-level2" maxlength="80" required>
+            @if (form.controls.cidade.touched && form.controls.cidade.invalid) {
+              <p class="error">Informe o nome da cidade, sem números.</p>
+            }
+          </div>
+          <div class="field">
+            <label for="uf">UF</label>
+            <select id="uf" formControlName="uf" autocomplete="address-level1" required>
+              <option value="">Selecione</option>
+              @for (uf of estados; track uf) { <option [value]="uf">{{ uf }}</option> }
+            </select>
+            @if (form.controls.uf.touched && form.controls.uf.invalid) {
+              <p class="error">Selecione uma UF.</p>
+            }
+          </div>
+          @if (erroEnvio()) { <p class="error" role="alert">{{ erroEnvio() }}</p> }
+          <button class="btn" type="submit" [disabled]="enviando() || temIndisponivel()">
+            {{ enviando() ? 'Enviando…' : 'Confirmar pedido' }}
+          </button>
+        </fieldset>
+      </form>
+    </div>
+  }
+}

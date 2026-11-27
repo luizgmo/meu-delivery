@@ -23,7 +23,7 @@
 				<td th:text="${item.id}"></td>
 				<td th:text="${item.prato.descricao}"></td>
 				<td th:text="${item.quantidade}"></td>
-				<td th:text="${#numbers.formatDecimal(item.prato.preco, 1, 2, 'COMMA')}"></td>
+				<td th:text="${#numbers.formatDecimal(item.precoUnitario, 1, 2, 'COMMA')}"></td>
 			</tr>
 
 		</table>

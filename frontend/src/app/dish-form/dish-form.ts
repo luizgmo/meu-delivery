@@ -5,9 +5,11 @@ import { finalize } from 'rxjs';
 
 import { PratoService } from '../prato-service';
 
+import { DishPhoto } from '../dish-photo/dish-photo';
+
 @Component({
   selector: 'app-dish-form',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [DishPhoto, ReactiveFormsModule, RouterLink],
   templateUrl: './dish-form.html',
   styleUrl: './dish-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,6 +28,7 @@ export class DishForm {
 
   protected readonly form = this.fb.nonNullable.group({
     descricao: ['', [Validators.required, Validators.minLength(3)]],
+    imagemUrl: ['', [Validators.maxLength(1024), Validators.pattern(/^(?:\/fotos\/[a-zA-Z0-9._-]+|https:\/\/[^\s/]+(?:\/[^\s]*)?)$/)]],
     preco: [0, [Validators.required, Validators.min(0.01)]],
   });
 
@@ -36,7 +39,7 @@ export class DishForm {
 
     this.pratoService.getDishById(this.id).subscribe({
       next: (prato) => {
-        this.form.setValue({ descricao: prato.descricao, preco: prato.preco });
+        this.form.setValue({ descricao: prato.descricao, preco: prato.preco, imagemUrl: prato.imagemUrl ?? '' });
         this.loading.set(false);
       },
       error: () => {

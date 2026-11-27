@@ -1,0 +1,24 @@
+@if (erro()) {
+  <h2>{{ erro() }}</h2>
+  <a routerLink="/cardapio">Voltar ao cardápio</a>
+} @else if (pedido(); as p) {
+  <h2>Pedido #{{ p.id }}</h2>
+  <p class="lead">{{ p.dataCriacao | date: "dd/MM/yyyy 'às' HH:mm" }}</p>
+  <ol class="status-steps" aria-label="Acompanhamento da entrega">
+    @for (etapa of etapas; track etapa) {
+      <li [class.feita]="$index <= etapas.indexOf(p.status)"
+        [attr.aria-current]="p.status === etapa ? 'step' : null">
+        {{ rotulos[etapa] }} @if (p.status === etapa) { <strong>(etapa atual)</strong> }
+      </li>
+    }
+  </ol>
+  <h3>Itens</h3>
+  <ul class="order-lines">
+    @for (item of p.itens; track item.id) {
+      <li><span>{{ item.quantidade }} × {{ item.descricao }}</span><strong>{{ item.subtotal | currency: 'BRL' }}</strong></li>
+    }
+  </ul>
+  <p class="order-total">Total <strong>{{ p.total | currency: 'BRL' }}</strong></p>
+} @else {
+  <p class="state" role="status">Consultando o pedido…</p>
+}

@@ -42,6 +42,18 @@
       }
     </div>
 
+    <div class="field">
+      <label for="imagemUrl">Foto do prato (opcional)</label>
+      <input id="imagemUrl" formControlName="imagemUrl" placeholder="/fotos/prato.jpg ou https://…" maxlength="1024">
+      @if (form.controls.imagemUrl.invalid) {
+        <p class="error">Informe um arquivo em /fotos/ ou uma URL HTTPS.</p>
+      } @else {
+        <div class="photo-preview">
+          <app-dish-photo [url]="form.controls.imagemUrl.value" [descricao]="form.controls.descricao.value" />
+        </div>
+      }
+    </div>
+
     @if (error()) {
       <p class="error form-error">{{ error() }}</p>
     }

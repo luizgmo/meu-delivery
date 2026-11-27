@@ -1,0 +1,15 @@
+<h2>Entrar na cozinha</h2>
+<form [formGroup]="form" (ngSubmit)="entrar()">
+  <div class="field">
+    <label for="usuario">Usuário</label>
+    <input id="usuario" formControlName="usuario" autocomplete="username" required>
+  </div>
+  <div class="field">
+    <label for="senha">Senha</label>
+    <input id="senha" formControlName="senha" type="password" autocomplete="current-password" required>
+  </div>
+  @if (erro()) { <p class="error" role="alert">{{ erro() }}</p> }
+  <button class="btn" type="submit" [disabled]="form.invalid || enviando()">
+    {{ enviando() ? 'Entrando…' : 'Entrar' }}
+  </button>
+</form>

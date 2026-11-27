@@ -1,6 +1,9 @@
 package edu.ifsp.delivery.web;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+
+import jakarta.validation.groups.Default;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.Errors;
@@ -12,7 +15,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import edu.ifsp.delivery.modelo.Cliente;
 import edu.ifsp.delivery.persistencia.ClienteRepositorio;
-import jakarta.validation.Valid;
 
 @Controller
 @RequestMapping("/cliente")
@@ -28,7 +30,7 @@ public class ClienteController {
 	}
 	
 	@PostMapping("/salvar")
-	public String salvar(@Valid Cliente cliente, Errors errors) {
+	public String salvar(@Validated({Default.class, Cliente.CadastroInterno.class}) Cliente cliente, Errors errors) {
 		if (errors.hasErrors()) {
 			for (var e : errors.getAllErrors()) {
 				System.out.println(e);

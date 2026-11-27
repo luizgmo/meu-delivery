@@ -1,0 +1,12 @@
+.status-steps { padding-inline-start: 1.5rem; }
+.status-steps li { padding: .45rem .25rem; }
+.status-steps .feita { color: #733718; }
+.status-steps [aria-current] { font-weight: 700; }
+.order-lines { list-style: none; padding: 0; }
+.order-lines li, .order-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .75rem 0;
+  border-bottom: 1px solid #d8cbb9;
+}

@@ -1,91 +1,78 @@
 # Meu Delivery
 
-Aplicação de delivery de marmitas com back end Spring Boot e front end Angular, organizados em um monorepo.
+Aplicação de delivery de marmitas baseada no projeto [Loja Web](https://github.com/luizgmo/lojaweb) da disciplina. O backend usa Spring Boot, Java 21, Spring Data JPA, Thymeleaf e MySQL. O frontend usa Angular com componentes standalone.
 
-## Estrutura
+## Como rodar
 
+O MySQL local usa a base `delivery`. A porta padrão é 3307, com as credenciais configuradas em `backend/src/main/resources/application.properties`. É possível sobrescrever a URL, o usuário e a senha com `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` e `SPRING_DATASOURCE_PASSWORD`.
+
+Para uma **base nova ou descartável**, execute a partir de `backend/`:
+
+```sh
+./database-reset.sh
 ```
-.
-├── backend/    # Spring Boot (Java 21, Spring Data JPA, MySQL)
-└── frontend/   # Angular 21 (standalone components, Vitest)
+
+O script recria a base e carrega dados de demonstração. Se o MySQL usa a porta 3306, rode `schema.sql` e `data.sql` com o cliente MySQL nessa porta e ajuste `SPRING_DATASOURCE_URL`.
+
+Para uma **base existente** na versão anterior, aplique uma vez a migração incremental, a partir de `backend/`:
+
+```sh
+mysql --protocol=tcp -h 127.0.0.1 -P 3307 -u root -p < src/main/resources/migrations/01-cardapio-publico.sql
 ```
 
-## Back end
+Para uma base que já recebeu a versão com checkout de visitante, execute também `migrations/02-restaurar-acompanhamento.sql` para recuperar o link dos pedidos feitos enquanto o acompanhamento esteve desativado. Rode o script com o mesmo comando MySQL acima, substituindo o nome do arquivo.
 
-Requisitos: Java 21 e MySQL em `localhost:3307`, base `delivery`.
+Os pedidos antigos ficam com **Sem status**. Para itens antigos sem preço registrado, o total mantém o cálculo original usando o preço atual do prato. Pedidos novos guardam o preço unitário no momento da criação.
 
-Com o MySQL em execução, crie e popule o banco `delivery` antes de iniciar a aplicação:
+Inicie o backend com uma conta da cozinha configurada no ambiente:
 
 ```sh
 cd backend
-./database-reset.sh
+export DELIVERY_ADMIN_USER=cozinha
+read -rs -p 'Senha da cozinha: ' DELIVERY_ADMIN_PASSWORD
+export DELIVERY_ADMIN_PASSWORD
 ./gradlew bootRun
 ```
 
-Execute `./database-reset.sh` novamente apenas quando quiser recriar o banco e restaurar os dados de exemplo.
+Sem as duas variáveis, as rotas administrativas continuam protegidas e o cardápio público pode ser usado. O backend roda em `http://localhost:8080`.
 
-API em <http://localhost:8080>.
-
-### Endpoints
-
-| Método | Rota                 | Descrição            |
-| ------ | -------------------- | -------------------- |
-| GET    | `/api/prato`       | Lista pratos       |
-| POST   | `/api/prato`       | Cria prato         |
-| GET    | `/api/prato/{id}`  | Busca prato por ID |
-| PUT    | `/api/prato/{id}`  | Atualiza prato     |
-| DELETE | `/api/prato/{id}`  | Remove prato       |
-| GET    | `/api/cliente`       | Lista clientes       |
-| POST   | `/api/cliente`       | Cria cliente         |
-| GET    | `/api/cliente/{id}`  | Busca cliente por ID |
-| PUT    | `/api/cliente/{id}`  | Atualiza cliente     |
-| DELETE | `/api/cliente/{id}`  | Remove cliente       |
-| GET    | `/api/pedido`        | Lista pedidos        |
-| GET    | `/api/pedido/{id}`   | Detalha pedido       |
-
-## Front end
+Em outro terminal, inicie o frontend:
 
 ```sh
 cd frontend
-npm install
+npm ci
 npm start
 ```
 
-Aplicação em <http://localhost:4200>.
+Abra `http://localhost:4200`. O servidor de desenvolvimento encaminha as requisições para o backend usando `frontend/proxy.conf.json`. Ao hospedar o build do Angular, sirva `/api/**`, `/login` e `/logout` pelo Spring na mesma origem do Angular e configure fallback para `index.html` nas rotas do frontend. Para expor também as páginas Thymeleaf nessa origem, encaminhe as rotas legadas do Spring, como `/cliente/**`, `/prato/**` e `/pedido/**`, além de seus recursos estáticos.
 
-### Funcionalidades
+## Fluxo de demonstração
 
-- Pratos: listar, detalhar, criar, editar e excluir
-- Clientes: listar, detalhar, criar, editar e excluir
-- Pedidos: listar e detalhar itens, quantidades, preços e total
-- Valores em BRL e datas no formato pt-BR
+1. Abra **Fazer pedido**, escolha marmitas e confirme pelo carrinho usando dados de entrega fictícios.
+2. Confira o resumo e abra **Acompanhar pedido**. Guarde o link privado.
+3. Abra **Cozinha**, entre com a conta administrativa e localize o novo pedido.
+4. Avance de **Recebido** para **Em preparo**. Recarregue o link privado para ver a mudança.
+
+A API pública usa `GET /api/prato/cardapio`, `POST /api/pedido/visitante` e `GET /api/pedido/acompanhar/{codigo}`. A API da cozinha mantém `/api/prato`, `/api/cliente` e `/api/pedido`, incluindo a criação e a exclusão administrativas de pedidos. O status é atualizado por `PUT /api/pedido/{id}/status`.
+
+## Fotografias dos pratos
+
+As fotos de demonstração ficam em `frontend/public/fotos/`. Elas foram redimensionadas para uso na web e mantêm as licenças indicadas abaixo. No cadastro de pratos, é possível informar um arquivo em `/fotos/` ou uma URL HTTPS de uma fotografia.
+
+| Prato | Fotografia e autoria | Licença |
+| --- | --- | --- |
+| Frango | [Prato com arroz e feijão e frango grelhado](https://commons.wikimedia.org/wiki/File:Prato_com_arroz_e_feij%C3%A3o,_frango_grelhado,_batata_frita,_salada_e_ovo_frito_como_adicionais.jpg), Tet | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Carne | [Roast steak and Rice on the Plate](https://commons.wikimedia.org/wiki/File:Roast_steak_and_Rice_on_the_Plate.jpg), Brassluff | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Vegetariana | [Rice, beans and green vegetables](https://commons.wikimedia.org/wiki/File:Rice,_beans_and_green_vegetables.jpg), BlessNathan | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Peixe | [Fish Curry Rice plate](https://commons.wikimedia.org/wiki/File:Fish_Curry_Rice_plate_(25187626874).jpg), goanfishcurryrice3 | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
 
 ## Testes
 
 ```sh
-# Na pasta backend
+# Em backend/, com o MySQL configurado
 ./gradlew test
 
-# Na pasta frontend
+# Em frontend/
 npm test -- --watch=false
+npm run build
 ```
-
-## Modelo da disciplina
-
-Este projeto mantém a estrutura, as tecnologias e as funcionalidades da loja desenvolvida na disciplina. Produtos foram adaptados para pratos do cardápio, mantendo descrição e preço. Clientes, pedidos e itens de pedido seguem o mesmo modelo, assim como as páginas Thymeleaf do backend e as telas Angular do frontend.
-
-O banco utilizado é `delivery`, separado do banco `loja`. O script `database-reset.sh` apaga e recria somente o banco `delivery`. Ele mantém a referência ao contêiner MySQL `lojadb` usado na disciplina, caso precise iniciá-lo com Podman.
-
-Assim como no projeto original, pedidos são consultados pela aplicação; os pedidos de exemplo são cadastrados pelo arquivo `data.sql`. As portas continuam sendo 8080 no backend e 4200 no frontend: execute um projeto por vez.
-
-## MySQL na porta 3306
-
-Caso seu MySQL local use a porta 3306, crie o banco com os comandos abaixo a partir de `backend/` (a senha será solicitada):
-
-```sh
-mysql --protocol=tcp --host=127.0.0.1 --port=3306 --user=root -p < src/main/resources/schema.sql
-mysql --protocol=tcp --host=127.0.0.1 --port=3306 --user=root -p < src/main/resources/data.sql
-SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/delivery ./gradlew bootRun
-```
-
-Os scripts SQL recriam o banco `delivery`. A configuração padrão continua usando a porta 3307, como no projeto da disciplina.

@@ -22,6 +22,7 @@
         <th scope="col">ID</th>
         <th scope="col">Data</th>
         <th scope="col">Cliente</th>
+        <th scope="col">Status</th>
         <th scope="col">Itens</th>
         <th scope="col">Total</th>
         <th scope="col">Ações</th>
@@ -36,6 +37,7 @@
           <td>
             <a [routerLink]="['/clientes', pedido.clienteId]">{{ pedido.clienteNome }}</a>
           </td>
+          <td>{{ pedido.status ? rotulos[pedido.status] : 'Sem status' }}</td>
           <td class="quantity">{{ pedido.quantidadeItens }}</td>
           <td class="price">{{ pedido.total | currency: 'BRL' }}</td>
           <td class="row-actions">

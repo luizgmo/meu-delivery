@@ -1,11 +1,15 @@
 async function excluir(e) {
-	const anchor = e.target;
+	e.preventDefault();
+	const anchor = e.currentTarget;
 	const id = anchor.dataset.id;
 	console.log(`Excluindo prato ID: ${id}...`);
 
 	const response = await fetch(
-		`http://localhost:8080/api/prato/${id}`,
-		{method: 'DELETE'}
+		`/api/prato/${id}`,
+		{
+			method: 'DELETE',
+			headers: { 'X-XSRF-TOKEN': document.cookie.split('; ').find(cookie => cookie.startsWith('XSRF-TOKEN='))?.slice(11) ?? '' }
+		}
 	);
 
 	if (response.ok) {

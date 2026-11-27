@@ -1,0 +1,9 @@
+@if (url(); as foto) {
+  @if (falhou() !== foto) {
+    <img [src]="foto" [alt]="descricao()" (error)="falhou.set(foto)" loading="lazy" referrerpolicy="no-referrer">
+  } @else {
+    <span>Foto indisponível</span>
+  }
+} @else {
+  <span>Foto indisponível</span>
+}
